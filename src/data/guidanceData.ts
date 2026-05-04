@@ -1,0 +1,360 @@
+import type { TroubleSymptom, GuidanceAction } from '../types';
+
+// ===== Troubleshooting Database =====
+
+export const TROUBLE_SYMPTOMS: TroubleSymptom[] = [
+  {
+    id: 'green-mold',
+    name: 'Green mold (Trichoderma)',
+    description: 'Green patches appearing on substrate surface. Often starts as white fuzz that turns green as it sporulates.',
+    organismType: 'mushroom',
+    stage: ['colonization', 'pinning', 'fruiting'],
+    possibleCauses: [
+      {
+        cause: 'Contaminated spawn or substrate insufficiently pasteurized',
+        solution: 'Remove contaminated block immediately. Isolate from other blocks. Sanitize tent with 70% isopropyl alcohol. Check remaining blocks.',
+        urgency: 'critical',
+        preventable: true,
+        preventionTip: 'Ensure proper pasteurization temps (65-70°C for 1-2h). Use clean spawn from trusted source. Work in as sterile an environment as possible.',
+      },
+      {
+        cause: 'Excess moisture / pooling water',
+        solution: 'Increase FAE. Fix humidity controller if overshooting. Remove standing water. Ensure blocks drain properly.',
+        urgency: 'high',
+        preventable: true,
+        preventionTip: 'Monitor humidity with a hygrometer. Don\'t mist directly onto blocks. Use a timer for humidifier, not constant on.',
+      },
+    ],
+  },
+  {
+    id: 'slow-colonization',
+    name: 'Slow or stalled colonization',
+    description: 'Mycelium growth has slowed significantly or stopped entirely. Substrate is only partially colonized after expected timeframe.',
+    organismType: 'mushroom',
+    stage: ['colonization'],
+    possibleCauses: [
+      {
+        cause: 'Temperature too low or too high',
+        solution: 'Check ambient temp. Most varieties want 20-25°C during colonization. Use a heat mat or move to warmer spot if below range.',
+        urgency: 'medium',
+        preventable: true,
+        preventionTip: 'Monitor temperature. Colonization generates its own heat — keep bags in a stable environment.',
+      },
+      {
+        cause: 'Low spawn rate (not enough spawn used)',
+        solution: 'Patience — it will eventually colonize, just slower. Ensure stable conditions. Consider using higher spawn rate next time (15-20%).',
+        urgency: 'low',
+        preventable: true,
+        preventionTip: 'Use at least 10% spawn rate for straw, 15-20% for faster colonization.',
+      },
+      {
+        cause: 'Substrate too wet or too dry',
+        solution: 'Ideal moisture is when a handful squeezed produces a few drops, not a stream. Too wet = increase air flow. Too dry = lightly mist.',
+        urgency: 'medium',
+        preventable: true,
+        preventionTip: 'Field capacity test: squeeze substrate — a few drops should fall, not a stream.',
+      },
+    ],
+  },
+  {
+    id: 'no-pinning',
+    name: 'No pins forming after full colonization',
+    description: 'Substrate is fully colonized (white throughout) but no mushroom pins are appearing.',
+    organismType: 'mushroom',
+    stage: ['fruiting'],
+    possibleCauses: [
+      {
+        cause: 'Insufficient fresh air exchange (FAE)',
+        solution: 'Increase FAE immediately. Open vents wider, run fan more. Most oysters need high FAE to trigger pinning.',
+        urgency: 'high',
+        preventable: true,
+        preventionTip: 'Introduce FAE gradually once colonization is complete. The CO₂ drop is a pinning trigger.',
+      },
+      {
+        cause: 'Humidity too low',
+        solution: 'Increase humidity to 85-95%. Run humidifier more often. Mist tent walls (not directly on blocks).',
+        urgency: 'high',
+        preventable: true,
+        preventionTip: 'Keep humidity above 85% during fruiting. Use an automated humidistat if possible.',
+      },
+      {
+        cause: 'Temperature outside fruiting range',
+        solution: 'Check variety-specific temp requirements. Some varieties (like king oyster) need a cold shock — drop temp to 12-15°C for 24h.',
+        urgency: 'medium',
+        preventable: false,
+      },
+    ],
+  },
+  {
+    id: 'long-stems-small-caps',
+    name: 'Long stems with small caps (leggy mushrooms)',
+    description: 'Mushrooms are growing tall and spindly with small caps instead of short and wide.',
+    organismType: 'mushroom',
+    stage: ['fruiting'],
+    possibleCauses: [
+      {
+        cause: 'High CO₂ — insufficient FAE',
+        solution: 'This is THE classic sign. Increase ventilation immediately. Run exhaust fan more. Open tent vents wider.',
+        urgency: 'high',
+        preventable: true,
+        preventionTip: 'Oysters especially need constant air exchange. Martha tent should have both intake and exhaust running.',
+      },
+    ],
+  },
+  {
+    id: 'caps-splitting',
+    name: 'Mushroom caps cracking/splitting',
+    description: 'Visible cracks or splits on mushroom caps, especially at the edges.',
+    organismType: 'mushroom',
+    stage: ['fruiting'],
+    possibleCauses: [
+      {
+        cause: 'Humidity fluctuations (wet-dry cycles)',
+        solution: 'Stabilize humidity. Avoid drastic swings. Use a timer for consistent humidifier cycling.',
+        urgency: 'medium',
+        preventable: true,
+        preventionTip: 'Keep humidity steady at 85-90%. Avoid letting it drop below 75% between misting cycles.',
+      },
+    ],
+  },
+  {
+    id: 'bacterial-blotch',
+    name: 'Bacterial blotch (brown/yellow spots)',
+    description: 'Brown or yellowish wet spots on mushroom caps or substrate surface.',
+    organismType: 'mushroom',
+    stage: ['fruiting'],
+    possibleCauses: [
+      {
+        cause: 'Bacterial contamination from excess moisture on caps',
+        solution: 'Increase FAE. Don\'t mist directly onto mushrooms. Harvest affected mushrooms immediately to prevent spread.',
+        urgency: 'high',
+        preventable: true,
+        preventionTip: 'Mist tent walls and air, not the mushrooms directly. Ensure good airflow across all surfaces.',
+      },
+    ],
+  },
+  {
+    id: 'aborts',
+    name: 'Pins forming then dying (aborts)',
+    description: 'Small mushroom pins form but stop growing and turn brown/die.',
+    organismType: 'mushroom',
+    stage: ['fruiting'],
+    possibleCauses: [
+      {
+        cause: 'Sudden change in conditions (temp, humidity, FAE)',
+        solution: 'Stabilize all parameters. Once pinning starts, maintain consistent conditions. Don\'t make sudden changes.',
+        urgency: 'medium',
+        preventable: true,
+        preventionTip: 'After pins form, keep conditions rock-steady. Avoid opening tent unnecessarily.',
+      },
+      {
+        cause: 'Genetic weakness or old spawn',
+        solution: 'Not much you can do for this flush. Remove aborts (they can rot). Try different spawn source next time.',
+        urgency: 'low',
+        preventable: true,
+        preventionTip: 'Use fresh, vigorous spawn. Store spawn in fridge and use within 2-3 months.',
+      },
+    ],
+  },
+  {
+    id: 'moldy-microgreens',
+    name: 'White fuzzy mold on microgreens',
+    description: 'White cottony growth on soil surface or at base of microgreen stems.',
+    organismType: 'microgreen',
+    stage: ['inoculation', 'colonization'],
+    possibleCauses: [
+      {
+        cause: 'Excess moisture + poor airflow during blackout phase',
+        solution: 'Increase airflow. Don\'t overwater — mist lightly, don\'t drench. If mold is extensive, discard the tray.',
+        urgency: 'high',
+        preventable: true,
+        preventionTip: 'During blackout: cover but don\'t seal. Keep humidity high but not soaking. Good airflow prevents mold.',
+      },
+      {
+        cause: 'Seeds too densely packed',
+        solution: 'Spread seeds more thinly next time. Remove moldy patches. Increase airflow around affected tray.',
+        urgency: 'medium',
+        preventable: true,
+        preventionTip: 'Seeds should be close but not overlapping. One even layer across the soil surface.',
+      },
+    ],
+  },
+];
+
+// ===== Guidance Actions =====
+
+export const GUIDANCE_ACTIONS: GuidanceAction[] = [
+  // === Colonization Stage ===
+  {
+    id: 'colonize-monitor-temp',
+    title: 'Monitor temperature',
+    description: 'Check ambient temperature daily. Keep within variety\'s colonization range (usually 20-25°C). Bags generate their own heat — don\'t let them overheat.',
+    frequency: 'daily',
+    stage: 'colonization',
+    organismType: 'mushroom',
+    importance: 'required',
+  },
+  {
+    id: 'colonize-check-contam',
+    title: 'Inspect for contamination',
+    description: 'Look for any green, pink, or black patches. Healthy mycelium is pure white and smells mushroomy. Any off-colors or sour smells = contamination.',
+    frequency: 'daily',
+    stage: 'colonization',
+    organismType: 'mushroom',
+    importance: 'required',
+  },
+  {
+    id: 'colonize-shake',
+    title: 'Shake/massage grain bags',
+    description: 'At ~30% colonization, gently massage or shake grain bags to distribute mycelium. Speeds up colonization significantly. Don\'t do this for straw blocks.',
+    frequency: 'once',
+    stage: 'colonization',
+    organismType: 'mushroom',
+    importance: 'recommended',
+  },
+  {
+    id: 'colonize-maintain-humidity',
+    title: 'Maintain ambient humidity',
+    description: 'Keep Martha tent at 70-80% humidity during colonization. Blocks don\'t need high humidity yet — they\'re sealed. But ambient moisture prevents drying.',
+    frequency: 'daily',
+    stage: 'colonization',
+    organismType: 'mushroom',
+    importance: 'recommended',
+  },
+
+  // === Pinning Stage ===
+  {
+    id: 'pin-increase-fae',
+    title: 'Increase fresh air exchange',
+    description: 'Introduce more FAE to trigger pinning. Open vents, run exhaust fan. The CO₂ drop is the primary pinning trigger for most varieties.',
+    frequency: 'daily',
+    stage: 'pinning',
+    organismType: 'mushroom',
+    importance: 'required',
+  },
+  {
+    id: 'pin-increase-humidity',
+    title: 'Increase humidity to 85-95%',
+    description: 'Bump humidity up for pinning and fruiting. Mist tent walls 2-3 times daily or use automated humidifier on a cycle.',
+    frequency: 'twice-daily',
+    stage: 'pinning',
+    organismType: 'mushroom',
+    importance: 'required',
+  },
+  {
+    id: 'pin-introduce-light',
+    title: 'Ensure indirect light exposure',
+    description: '12 hours of indirect light daily. A simple LED shop light on a timer works perfectly. Direct sunlight is too harsh.',
+    frequency: 'daily',
+    stage: 'pinning',
+    organismType: 'mushroom',
+    importance: 'required',
+  },
+
+  // === Fruiting Stage ===
+  {
+    id: 'fruit-mist',
+    title: 'Mist tent walls and air',
+    description: 'Mist 2-3 times daily. Spray tent walls and into the air — NOT directly on mushrooms. Keep humidity 85-95%.',
+    frequency: 'twice-daily',
+    stage: 'fruiting',
+    organismType: 'mushroom',
+    importance: 'required',
+  },
+  {
+    id: 'fruit-monitor-fae',
+    title: 'Ensure constant airflow',
+    description: 'FAE is critical during fruiting. Fan should be running. You should see slight air movement across the blocks. Leggy stems = needs more air.',
+    frequency: 'daily',
+    stage: 'fruiting',
+    organismType: 'mushroom',
+    importance: 'required',
+  },
+  {
+    id: 'fruit-harvest-timing',
+    title: 'Watch for harvest readiness',
+    description: 'Harvest oysters when caps begin to flatten but before edges curl up significantly. Harvest before spore drop (heavy white dust).',
+    frequency: 'daily',
+    stage: 'fruiting',
+    organismType: 'mushroom',
+    importance: 'required',
+  },
+
+  // === Harvest ===
+  {
+    id: 'harvest-technique',
+    title: 'Harvest by twisting and pulling',
+    description: 'Grab the cluster at the base, twist and pull. Cut any stubborn spots with a clean knife. Don\'t leave stem butts on the block — they can rot.',
+    frequency: 'once',
+    stage: 'harvest',
+    organismType: 'mushroom',
+    importance: 'required',
+  },
+  {
+    id: 'harvest-post-flush',
+    title: 'Post-harvest block care',
+    description: 'After harvest, remove any leftover stem butts. Lightly mist the block. Reduce humidity slightly (80-85%) for 3-5 days to let the block rest before next flush.',
+    frequency: 'once',
+    stage: 'harvest',
+    organismType: 'mushroom',
+    importance: 'recommended',
+  },
+
+  // === Flush Rest ===
+  {
+    id: 'flush-rest',
+    title: 'Let the block rest',
+    description: 'Reduce misting for 3-5 days. Keep FAE going but lower humidity to 75-80%. The mycelium needs to recover and build energy for the next flush.',
+    frequency: 'daily',
+    stage: 'flush-rest',
+    organismType: 'mushroom',
+    importance: 'recommended',
+  },
+
+  // === Microgreens ===
+  {
+    id: 'mg-soak',
+    title: 'Soak seeds',
+    description: 'Soak seeds in water for the recommended duration (varies by variety). This kickstarts germination.',
+    frequency: 'once',
+    stage: 'inoculation',
+    organismType: 'microgreen',
+    importance: 'required',
+  },
+  {
+    id: 'mg-blackout',
+    title: 'Blackout phase',
+    description: 'Cover seeds for the blackout period. Keep moist but not wet. This forces roots to push down into the soil.',
+    frequency: 'daily',
+    stage: 'colonization',
+    organismType: 'microgreen',
+    importance: 'required',
+  },
+  {
+    id: 'mg-light',
+    title: 'Introduce light',
+    description: 'After blackout, expose to indirect light. Seedlings will green up within 24 hours and start growing rapidly.',
+    frequency: 'once',
+    stage: 'pinning',
+    organismType: 'microgreen',
+    importance: 'required',
+  },
+  {
+    id: 'mg-water',
+    title: 'Bottom water the tray',
+    description: 'Water from the bottom (fill drip tray, let soil wick it up for 15 min, drain excess). Avoid top-watering — it promotes mold.',
+    frequency: 'daily',
+    stage: 'fruiting',
+    organismType: 'microgreen',
+    importance: 'required',
+  },
+  {
+    id: 'mg-harvest',
+    title: 'Harvest microgreens',
+    description: 'Cut just above soil level with clean scissors when seedlings have their first true leaves. Most varieties ready in 7-14 days.',
+    frequency: 'once',
+    stage: 'harvest',
+    organismType: 'microgreen',
+    importance: 'required',
+  },
+];
